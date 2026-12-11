@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoDesafio — Missão Reciclagem</title>
+<style>
+:root{--green:#237a45;--dark:#173d2a;--cream:#f5f8ef;--ink:#20352a;--muted:#65766b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(135deg,#e7f5df,#f7f8ec);color:var(--ink);min-height:100vh}
+header{background:linear-gradient(120deg,#155c36,#2d9153);color:white;padding:26px 18px;text-align:center}
+header .leaf{font-size:38px}
+header h1{margin:4px 0;font-size:clamp(27px,5vw,40px)}
+header p{margin:4px auto 0;max-width:650px;color:#e2f5e6}
+main{width:min(920px,94%);margin:24px auto 40px}
+.panel{background:#fff;border:1px solid #e0eadf;border-radius:22px;padding:22px;box-shadow:0 12px 32px #244d2512}
+.topline{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+.stat{background:#f0f7ed;border-radius:13px;padding:10px 15px;font-weight:700}
+.stat span{color:var(--green)}
+.progress{height:10px;background:#e8eee6;border-radius:20px;overflow:hidden;margin:18px 0}
+.progress div{height:100%;width:0;background:#39a65d;transition:width .25s}
+.question{text-align:center;padding:12px 8px 20px}
+.question small{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.item-emoji{font-size:clamp(70px,13vw,108px);line-height:1.25;margin:8px 0}
+.question h2{font-size:clamp(21px,4vw,29px);margin:3px 0}
+.question p{color:var(--muted);margin:6px 0}
+.bins{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:10px}
+.bin{border:0;border-radius:16px;color:white;padding:16px 8px 14px;cursor:pointer;min-height:125px;box-shadow:0 5px 0 #00000018;transition:transform .12s,filter .12s;font:inherit}
+.bin:hover{transform:translateY(-3px);filter:brightness(1.06)}
+.bin:active{transform:translateY(1px);box-shadow:0 2px 0 #00000018}
+.bin .icon{display:block;font-size:34px;margin-bottom:6px}
+.bin strong{display:block;font-size:15px}
+.bin small{display:block;font-size:11px;opacity:.93;margin-top:3px}
+.paper{background:#2676c9}.plastic{background:#d83c3c}.glass{background:#249451}.metal{background:#e5b323;color:#26301f}.organic{background:#8b5a35}
+.feedback{min-height:62px;margin:18px 0 0;border-radius:14px;padding:14px 16px;background:#f4f7f1;color:#3c5945;font-weight:600;text-align:center}
+.feedback.good{background:#e7f8e9;color:#176431}.feedback.bad{background:#fff0e9;color:#9a3d20}
+.actions{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+button.primary,button.secondary{border:0;border-radius:12px;padding:12px 20px;font:700 15px system-ui;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:#eaf1e7;color:#31563c}
+button:focus-visible{outline:3px solid #f2c94c;outline-offset:3px}
+.hidden{display:none!important}
+.result{text-align:center;padding:20px 8px}
+.result .trophy{font-size:68px}
+.result h2{font-size:30px;margin:6px}
+.result .bigscore{font-size:42px;font-weight:800;color:var(--green)}
+.tips{background:#f2f7ee;border-radius:14px;padding:16px;text-align:left;margin:18px auto;max-width:600px}
+.tips h3{margin:0 0 8px}
+footer{text-align:center;color:#66786b;font-size:13px;padding:0 15px 25px}
+@media(max-width:650px){.bins{grid-template-columns:repeat(2,1fr)}.bin:last-child{grid-column:span 2}.bin{min-height:105px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="leaf" aria-hidden="true">🌱</div>
+  <h1>EcoDesafio</h1>
+  <p>Missão Reciclagem — aprenda a separar os resíduos e ajude a cuidar do planeta!</p>
+</header>
+<main>
+<section class="panel" id="game">
+  <div class="topline">
+    <div class="stat">Rodada: <span id="round">1</span>/10</div>
+    <div class="stat">Pontos: <span id="score">0</span></div>
+    <div class="stat">Acertos: <span id="hits">0</span></div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="question">
+    <small>Em qual lixeira este resíduo deve ser descartado?</small>
+    <div class="item-emoji" id="emoji">📰</div>
+    <h2 id="item">Jornal limpo</h2>
+    <p>Escolha uma das lixeiras abaixo.</p>
+  </div>
+  <div class="bins" aria-label="Lixeiras para escolher">
+    <button class="bin paper" data-bin="papel"><span class="icon">🗞️</span><strong>Azul</strong><small>Papel</small></button>
+    <button class="bin plastic" data-bin="plastico"><span class="icon">🧴</span><strong>Vermelha</strong><small>Plástico</small></button>
+    <button class="bin glass" data-bin="vidro"><span class="icon">🍾</span><strong>Verde</strong><small>Vidro</small></button>
+    <button class="bin metal" data-bin="metal"><span class="icon">🥫</span><strong>Amarela</strong><small>Metal</small></button>
+    <button class="bin organic" data-bin="organico"><span class="icon">🍂</span><strong>Marrom</strong><small>Orgânico</small></button>
+  </div>
+  <div class="feedback" id="feedback" aria-live="polite">💡 Dica: observe o material de que o objeto é feito antes de escolher.</div>
+  <div class="actions">
+    <button class="primary hidden" id="next">Próximo resíduo →</button>
+  </div>
+</section>
+<section class="panel result hidden" id="result">
+  <div class="trophy" id="trophy">🏆</div>
+  <h2>Missão concluída!</h2>
+  <p>Você terminou as 10 rodadas do EcoDesafio.</p>
+  <div class="bigscore"><span id="finalScore">0</span> pontos</div>
+  <p id="summary"></p>
+  <div class="tips">
+    <h3>🌎 Lembre-se!</h3>
+    <ul>
+      <li>Quando possível, descarte materiais recicláveis limpos e secos.</li>
+      <li>Separe os resíduos e siga as orientações da coleta seletiva da sua cidade.</li>
+      <li>Reduzir o consumo e reutilizar materiais também ajuda o meio ambiente.</li>
+    </ul>
+  </div>
+  <button class="primary" id="restart">Jogar novamente</button>
+</section>
+</main>
+<footer>EcoDesafio • Jogo educativo sobre coleta seletiva e sustentabilidade.</footer>
+<script>
+const items = [
+ {name:"Jornal limpo",emoji:"📰",type:"papel",why:"Jornais são feitos de papel e podem ser encaminhados à reciclagem quando estão limpos e secos."},
+ {name:"Garrafa PET vazia",emoji:"🧴",type:"plastico",why:"Garrafas PET são embalagens plásticas recicláveis. Esvazie e, se possível, enxágue antes do descarte."},
+ {name:"Pote de vidro",emoji:"🫙",type:"vidro",why:"Potes e garrafas de vidro devem ser separados dos demais materiais. Descarte cacos com cuidado e seguindo a orientação local."},
+ {name:"Lata de refrigerante",emoji:"🥫",type:"metal",why:"Latas de alumínio são recicláveis e devem ser destinadas à coleta de metais."},
+ {name:"Casca de banana",emoji:"🍌",type:"organico",why:"Restos de frutas são resíduos orgânicos e podem ser aproveitados em compostagem."},
+ {name:"Caixa de papelão limpa",emoji:"📦",type:"papel",why:"Papelão limpo e seco pode ser reciclado junto à categoria de papel."},
+ {name:"Embalagem plástica limpa",emoji:"🥡",type:"plastico",why:"Embalagens plásticas limpas podem ser recicláveis, conforme a estrutura e as regras da coleta local."},
+ {name:"Garrafa de vidro",emoji:"🍾",type:"vidro",why:"Garrafas de vidro pertencem à categoria de vidro. Manuseie com cuidado para evitar acidentes."},
+ {name:"Papel de alumínio limpo",emoji:"🧻",type:"metal",why:"O papel-alumínio limpo pode ser reciclado como metal em sistemas que aceitam esse material."},
+ {name:"Folhas secas",emoji:"🍂",type:"organico",why:"Folhas e restos vegetais são resíduos orgânicos e podem ser usados na compostagem."},
+ {name:"Folha de caderno",emoji:"📄",type:"papel",why:"Folhas sem sujeira ou gordura podem ser encaminhadas à reciclagem de papel."},
+ {name:"Frasco plástico de shampoo",emoji:"🧴",type:"plastico",why:"Frascos de shampoo são embalagens plásticas. Esvazie-os antes de separar."},
+ {name:"Caco de garrafa",emoji:"🔹",type:"vidro",why:"Cacos são vidro, mas nunca devem ser colocados soltos: embale e identifique para evitar ferimentos e siga a coleta local."},
+ {name:"Panela de metal sem cabo",emoji:"🍳",type:"metal",why:"Objetos de metal podem ser recicláveis, mas itens grandes podem exigir ponto de entrega específico."},
+ {name:"Restos de verduras",emoji:"🥬",type:"organico",why:"Cascas e restos de verduras são resíduos orgânicos e podem virar composto."}
+];
+const names={papel:"azul (papel)",plastico:"vermelha (plástico)",vidro:"verde (vidro)",metal:"amarela (metal)",organico:"marrom (orgânico)"};
+let deck=[],index=0,score=0,hits=0,answered=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(){deck=shuffle(items).slice(0,10);index=0;score=0;hits=0;answered=false;$("game").classList.remove("hidden");$("result").classList.add("hidden");showItem()}
+function showItem(){answered=false;const x=deck[index];$("round").textContent=index+1;$("score").textContent=score;$("hits").textContent=hits;$("bar").style.width=(index/10*100)+"%";$("emoji").textContent=x.emoji;$("item").textContent=x.name;$("feedback").className="feedback";$("feedback").textContent="💡 Pense no material de que esse objeto é feito.";$("next").classList.add("hidden");document.querySelectorAll(".bin").forEach(b=>b.disabled=false)}
+function choose(type){if(answered)return;answered=true;const x=deck[index];const good=type===x.type;if(good){score+=10;hits++;$("feedback").className="feedback good";$("feedback").textContent="✅ Muito bem! "+x.why}else{$("feedback").className="feedback bad";$("feedback").textContent="❌ Não foi dessa vez. O correto é "+names[x.type]+". "+x.why} $("score").textContent=score;$("hits").textContent=hits;$("bar").style.width=((index+1)/10*100)+"%";document.querySelectorAll(".bin").forEach(b=>b.disabled=true);$("next").textContent=index===9?"Ver resultado →":"Próximo resíduo →";$("next").classList.remove("hidden")}
+function finish(){$("game").classList.add("hidden");$("result").classList.remove("hidden");$("finalScore").textContent=score;$("summary").textContent=`Você acertou ${hits} de 10 resíduos. ${hits>=8?"Excelente! Você demonstrou que conhece bem a separação de resíduos.":hits>=5?"Bom trabalho! Continue praticando para aprender ainda mais.":"Cada tentativa é uma oportunidade de aprender. Revise as dicas e tente novamente!"}`;$("trophy").textContent=hits>=8?"🏆":hits>=5?"🌱":"♻️"}
+document.querySelectorAll(".bin").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.bin)));
+$("next").addEventListener("click",()=>{if(index===9)finish();else{index++;showItem()}});
+$("restart").addEventListener("click",start);
+start();
+</script>
+</body>
+</html>
