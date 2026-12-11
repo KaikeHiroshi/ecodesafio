@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -27,6 +27,11 @@ main{width:min(920px,94%);margin:24px auto 40px}
 .bins{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:10px}
 .bin{border:0;border-radius:16px;color:white;padding:16px 8px 14px;cursor:pointer;min-height:125px;box-shadow:0 5px 0 #00000018;transition:transform .12s,filter .12s;font:inherit}
 .bin:hover{transform:translateY(-3px);filter:brightness(1.06)}
+.bin.drag-over{outline:4px solid #173d2a;outline-offset:3px;transform:translateY(-4px);filter:brightness(1.12)}
+#dragItem{display:inline-block;cursor:grab;user-select:none;touch-action:pan-y;border-radius:18px;padding:0 18px}
+#dragItem:active{cursor:grabbing}
+#dragItem.dragging{opacity:.45;transform:scale(.94)}
+.bin:disabled{cursor:default;opacity:.78}
 .bin:active{transform:translateY(1px);box-shadow:0 2px 0 #00000018}
 .bin .icon{display:block;font-size:34px;margin-bottom:6px}
 .bin strong{display:block;font-size:15px}
@@ -65,9 +70,11 @@ footer{text-align:center;color:#66786b;font-size:13px;padding:0 15px 25px}
   <div class="progress"><div id="bar"></div></div>
   <div class="question">
     <small>Em qual lixeira este resíduo deve ser descartado?</small>
-    <div class="item-emoji" id="emoji">📰</div>
+    <div class="item-emoji" id="dragItem" draggable="true" title="Arraste este resíduo até a lixeira correta">
+      <span id="emoji">📰</span>
+    </div>
     <h2 id="item">Jornal limpo</h2>
-    <p>Escolha uma das lixeiras abaixo.</p>
+    <p>Arraste o resíduo até a lixeira correta ou clique em uma lixeira.</p>
   </div>
   <div class="bins" aria-label="Lixeiras para escolher">
     <button class="bin paper" data-bin="papel"><span class="icon">🗞️</span><strong>Azul</strong><small>Papel</small></button>
@@ -122,10 +129,32 @@ let deck=[],index=0,score=0,hits=0,answered=false;
 const $=id=>document.getElementById(id);
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function start(){deck=shuffle(items).slice(0,10);index=0;score=0;hits=0;answered=false;$("game").classList.remove("hidden");$("result").classList.add("hidden");showItem()}
-function showItem(){answered=false;const x=deck[index];$("round").textContent=index+1;$("score").textContent=score;$("hits").textContent=hits;$("bar").style.width=(index/10*100)+"%";$("emoji").textContent=x.emoji;$("item").textContent=x.name;$("feedback").className="feedback";$("feedback").textContent="💡 Pense no material de que esse objeto é feito.";$("next").classList.add("hidden");document.querySelectorAll(".bin").forEach(b=>b.disabled=false)}
+function showItem(){answered=false;const x=deck[index];$("round").textContent=index+1;$("score").textContent=score;$("hits").textContent=hits;$("bar").style.width=(index/10*100)+"%";$("emoji").textContent=x.emoji;$("item").textContent=x.name;$("feedback").className="feedback";$("feedback").textContent="💡 Pense no material de que esse objeto é feito.";$("next").classList.add("hidden");document.querySelectorAll(".bin").forEach(b=>{b.disabled=false;b.classList.remove("drag-over")});dragItem.classList.remove("dragging")}
 function choose(type){if(answered)return;answered=true;const x=deck[index];const good=type===x.type;if(good){score+=10;hits++;$("feedback").className="feedback good";$("feedback").textContent="✅ Muito bem! "+x.why}else{$("feedback").className="feedback bad";$("feedback").textContent="❌ Não foi dessa vez. O correto é "+names[x.type]+". "+x.why} $("score").textContent=score;$("hits").textContent=hits;$("bar").style.width=((index+1)/10*100)+"%";document.querySelectorAll(".bin").forEach(b=>b.disabled=true);$("next").textContent=index===9?"Ver resultado →":"Próximo resíduo →";$("next").classList.remove("hidden")}
 function finish(){$("game").classList.add("hidden");$("result").classList.remove("hidden");$("finalScore").textContent=score;$("summary").textContent=`Você acertou ${hits} de 10 resíduos. ${hits>=8?"Excelente! Você demonstrou que conhece bem a separação de resíduos.":hits>=5?"Bom trabalho! Continue praticando para aprender ainda mais.":"Cada tentativa é uma oportunidade de aprender. Revise as dicas e tente novamente!"}`;$("trophy").textContent=hits>=8?"🏆":hits>=5?"🌱":"♻️"}
-document.querySelectorAll(".bin").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.bin)));
+const dragItem=$("dragItem");
+dragItem.addEventListener("dragstart",e=>{
+  if(answered){e.preventDefault();return}
+  e.dataTransfer.setData("text/plain","residuo");
+  e.dataTransfer.effectAllowed="move";
+  dragItem.classList.add("dragging");
+});
+dragItem.addEventListener("dragend",()=>dragItem.classList.remove("dragging"));
+document.querySelectorAll(".bin").forEach(b=>{
+  b.addEventListener("click",()=>choose(b.dataset.bin));
+  b.addEventListener("dragover",e=>{
+    if(answered)return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect="move";
+    b.classList.add("drag-over");
+  });
+  b.addEventListener("dragleave",()=>b.classList.remove("drag-over"));
+  b.addEventListener("drop",e=>{
+    e.preventDefault();
+    b.classList.remove("drag-over");
+    if(!answered)choose(b.dataset.bin);
+  });
+});
 $("next").addEventListener("click",()=>{if(index===9)finish();else{index++;showItem()}});
 $("restart").addEventListener("click",start);
 start();
